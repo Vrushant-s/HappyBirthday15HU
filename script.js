@@ -19,9 +19,9 @@ const CONFIG = {
 
   // Family video at the end of the timeline. Use ONE of these two:
   VIDEO_SRC: "",                   // a file you upload, e.g. "family.mp4" (under 25 MB)
-  YOUTUBE_ID: "",                  // or an unlisted YouTube video's ID, e.g. "dQw4w9WgXcQ"
+  YOUTUBE_ID: "Dm7N2R-3KxQ",                // or an unlisted YouTube video's ID, e.g. "dQw4w9WgXcQ"
   VIDEO_POSTER: "poster.jpg",// still image shown before it plays
-  VIDEO_SHAPE: "landscape",        // "landscape" (16:9) or "portrait" (9:16, phone video)
+  VIDEO_SHAPE: "portrait",         // "landscape" (16:9) or "portrait" (9:16, phone video)
   VIDEO_LABEL: "From all of us",
   VIDEO_HEADING: "A message for you",
 
