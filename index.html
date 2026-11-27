@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8f4ec">
+  <meta name="color-scheme" content="light">
+  <title>Happy birthday!</title>
+  <meta name="description" content="A little birthday surprise.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&family=Pinyon+Script&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.replace('no-js','js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Party popper burst: drawn by script.js, decorative only -->
+  <div class="burst" id="burst" aria-hidden="true">
+    <canvas id="burst-canvas"></canvas>
+  </div>
+
+  <!-- reusable ornament -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ornament" viewBox="0 0 240 24">
+      <path d="M0 12H96M144 12H240" fill="none" stroke="currentColor" stroke-width=".75"/>
+      <path d="M120 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/>
+      <circle cx="120" cy="12" r="1.8" fill="currentColor"/>
+      <path d="M100 12c4-5 8-5 10 0-2 5-6 5-10 0zM140 12c-4-5-8-5-10 0 2 5 6 5 10 0z" fill="currentColor" opacity=".7"/>
+    </symbol>
+  </svg>
+
+  <main id="main">
+    <section class="invite" aria-labelledby="hero-h">
+      <div class="invite__frame">
+        <div class="invite__inner">
+          <p class="label invite__date" data-config="BIRTHDAY_DATE"></p>
+          <svg class="ornament" aria-hidden="true"><use href="#ornament"/></svg>
+          <h1 id="hero-h" class="invite__title">
+            <span class="invite__kicker">Happy Birthday</span>
+            <span class="invite__name" data-config="HER_NAME">Her Name</span>
+          </h1>
+          <svg class="ornament" aria-hidden="true"><use href="#ornament"/></svg>
+          <p class="label invite__from">With love from <span data-config="FROM">all of us</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="journey" id="journey" aria-labelledby="journey-h">
+      <h2 id="journey-h" class="visually-hidden">A timeline of memories</h2>
+      <div class="journey__stage" id="stage">
+        <ol class="journey__track" id="track" role="list">
+          <!-- photos and the "then / and now" words are added here by script.js -->
+          <li class="j-item j-video" id="family" aria-labelledby="video-h">
+            <div class="vframe">
+              <p class="label" data-config="VIDEO_LABEL">From all of us</p>
+              <h3 id="video-h" class="title vframe__title" data-config="VIDEO_HEADING">A message for you</h3>
+              <div class="vframe__media" id="vmedia">
+                <img class="vframe__poster" id="vposter" src="poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+                <button class="vplay" id="vplay" type="button" aria-label="Play the family video">
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M26 21l18 11-18 11z" fill="currentColor"/></svg>
+                </button>
+                <p class="vframe__empty" id="vempty" hidden>The family video will appear here.</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <p class="label journey__cue" id="cue" aria-hidden="true">Scroll slowly</p>
+      </div>
+    </section>
+
+    <section class="note" aria-labelledby="note-h">
+      <div class="wrap">
+        <article class="letter">
+          <p class="label">For <span data-config="HER_NAME">Her Name</span></p>
+          <h2 id="note-h" class="title">A note for you</h2>
+          <svg class="ornament ornament--sm" aria-hidden="true"><use href="#ornament"/></svg>
+          <p class="letter__body" data-config="MESSAGE"></p>
+          <p class="letter__from">With love, <span data-config="FROM">all of us</span></p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <svg class="ornament ornament--sm" aria-hidden="true"><use href="#ornament"/></svg>
+    <p class="label">Made for <span data-config="HER_NAME">Her Name</span> · <span data-config="BIRTHDAY_YEAR"></span></p>
+  </footer>
+
+  <!-- Soft background music: starts on her first tap/scroll/key (browsers block sound before that) -->
+  <audio id="music" preload="none"></audio>
+  <button class="music-toggle" id="music-toggle" type="button" aria-label="Play music" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 17.5V5.2l10-2v11.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="6.6" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/>
+      <ellipse cx="16.6" cy="15.1" rx="2.6" ry="2.1" fill="currentColor"/>
+      <g class="mt-slash">
+        <path d="M3.5 3.5l17 17" stroke="#fffdf8" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </button>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
