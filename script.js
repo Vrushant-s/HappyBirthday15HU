@@ -32,7 +32,7 @@ const CONFIG = {
 };
 
 /* Photos, in timeline order: oldest first, newest last (the order is all that matters).
-   Same file names = just replace the files in photos/. Add or remove lines for any number
+   Same file names = just replace the photo files. Add or remove lines for any number
    (15–30 works best). shape: "portrait" | "landscape" | "square". alt: a short description. */
 const PHOTOS = [
   { src: "photo-01.jpg", shape: "portrait", alt: "Photo 1" },
@@ -107,7 +107,7 @@ const PHOTOS = [
     const text = (el.textContent || "").trim();
     const avail = el.parentElement.clientWidth - 24;
     const m = document.createElement("canvas").getContext("2d");
-    m.font = '100px "Pinyon Script", cursive';
+    m.font = '700 100px "Fredoka", "Trebuchet MS", sans-serif';
     const at100 = (t) => Math.max(1, m.measureText(t).width + 30);
     const longestWord = text.split(/[\s-]+/).reduce((a, w) => (at100(w) > at100(a) ? w : a), "");
     let size = Math.floor((100 * avail) / at100(text) * 0.95);
@@ -316,6 +316,7 @@ const PHOTOS = [
       if (it.kind === "video") it.el.classList.toggle("is-live", d < 0.15);
     }
     cue.style.opacity = String(clamp(1 - c / 0.35, 0, 1));
+    updateBg();
   }
   function tick(t) {
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
@@ -347,6 +348,110 @@ const PHOTOS = [
       clearTimeout(rt);
       rt = setTimeout(() => { layout(); cam = targetCam(); render(cam); }, 120);
     }, { passive: true });
+  }
+
+  /* =====================================================================
+     BACKGROUND: sharp photo <-> frosted glass, driven by scroll
+     - two fixed layers: the sharp photo underneath, a pre-blurred copy on top.
+       Only the top layer's opacity changes (never the blur radius), so it stays smooth on phones.
+     - sharp on the invitation, eases to frosted glass as she enters the photos, stays frosted for
+       every photo, then eases back to sharp as the video arrives and stays sharp through the note.
+     ===================================================================== */
+  const softBg = $("#bg-soft");
+  let bgLevel = -1, bgRaf = 0;
+  const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  function bgTarget() {
+    if (journey.classList.contains("is-3d")) {
+      const enter = smooth((window.scrollY - (journeyTop - vh * 0.9)) / (vh * 0.9));  // over the screen before the photos
+      const leave = smooth((cam - (lastPos - 1.2)) / 1.1);                          // between the last photo and the video
+      return enter * (1 - leave);
+    }
+    // calm stacked version: blurred while the photos are on screen, sharp for the video and the note
+    const h = window.innerHeight, jr = journey.getBoundingClientRect(), vr = videoItem.getBoundingClientRect();
+    return jr.top < h * 0.5 && vr.top > h * 0.6 ? 1 : 0;
+  }
+  function updateBg() {
+    bgRaf = 0;
+    if (!softBg) return;
+    let l = bgTarget();
+    if (reduceMotion) l = l > 0.5 ? 1 : 0;       // reduced motion: just switch state, no easing
+    if (Math.abs(l - bgLevel) < 0.004 && bgLevel !== -1) return;
+    bgLevel = l;
+    softBg.style.opacity = l.toFixed(3);
+  }
+  function queueBg() { if (!bgRaf) bgRaf = requestAnimationFrame(updateBg); }
+  window.addEventListener("scroll", queueBg, { passive: true });
+  window.addEventListener("resize", queueBg, { passive: true });
+
+  /* =====================================================================
+     STICKERS: small flat vectors floating in the margins (never over photos or text)
+     ===================================================================== */
+  // [symbol, side, edge (vw), size (px), tilt (deg), on phones?]
+  // Each side is one slow lane: stickers keep their spacing, so they never pile up on each other.
+  const STICKERS = [
+    ["s-toast",  "l", 1.4, 104,  -8, 1], ["s-ben",    "r", 1.8, 112,   5, 1],
+    ["s-bag",    "l", 2.6,  88,   7, 0], ["s-plane",  "r", 3.4,  80,  28, 1],
+    ["s-bee",    "l", 5.0,  50, -12, 1], ["s-bus",    "r", 1.2, 104,  -4, 0],
+    ["s-heel",   "l", 1.6,  90, -10, 0], ["s-bee",    "r", 5.0,  44,  14, 1],
+    ["s-case",   "l", 3.0,  86,   6, 1], ["s-pass",   "r", 2.6,  76,  12, 0],
+    ["s-cam",    "l", 1.8,  82,  -7, 0], ["s-jacket", "r", 2.2,  92,  -6, 0],
+    ["s-spark",  "l", 6.0,  34,   0, 0], ["s-box",    "r", 1.6,  98,   4, 0],
+    ["s-bee",    "l", 4.4,  38,  -8, 0], ["s-shades", "r", 4.0,  72,  10, 0],
+  ];
+  const LANE_SPEED = { l: 0.14, r: 0.22 };   // px drifted per px scrolled (slower than the page)
+  function setupStickers() {
+    const host = $("#deco");
+    if (!host) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const nodes = STICKERS.map((d, i) => {
+      const el = document.createElement("div");
+      el.className = "dk";
+      el.dataset.side = d[1];
+      if (d[5]) el.dataset.m = "1";
+      el.style.setProperty("--sz", d[3]);
+      el.style.setProperty("--e", d[2]);
+      el.style.setProperty("--rot", d[4] + "deg");
+      el.style.setProperty("--dur", (4.2 + (i % 5) * 0.9).toFixed(1) + "s");
+      el.style.setProperty("--dl", (-(i * 0.7) % 4).toFixed(1) + "s");
+      const inner = document.createElement("div");
+      inner.className = "dk__in";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      const use = document.createElementNS(NS, "use");
+      use.setAttribute("href", "#" + d[0]);
+      svg.appendChild(use);
+      inner.appendChild(svg);
+      el.appendChild(inner);
+      host.appendChild(el);
+      return { el, d, size: d[3], visible: true, slot: 0, n: 1, span: 1 };
+    });
+    let H = window.innerHeight, rafS = 0, k = 1;
+    const place = () => {
+      rafS = 0;
+      const sy = window.scrollY;
+      for (const n of nodes) {
+        if (!n.visible) continue;
+        let y = n.slot;
+        if (!reduceMotion) y = ((((n.slot - sy * LANE_SPEED[n.d[1]]) % n.span) + n.span) % n.span);
+        n.el.style.transform = `translate3d(0, ${(y - 130 * k).toFixed(1)}px, 0)`;   // wraps while off-screen
+      }
+    };
+    const measure = () => {
+      H = window.innerHeight;
+      const w = window.innerWidth;
+      k = w < 768 ? 0.5 : w <= 1100 ? 0.8 : 1;
+      nodes.forEach((n) => { n.visible = w >= 768 || !!n.d[5]; });
+      ["l", "r"].forEach((side, si) => {
+        const lane = nodes.filter((n) => n.visible && n.d[1] === side);
+        const span = H + 260 * k;
+        lane.forEach((n, i) => { n.span = span; n.slot = ((i + (si ? 0.5 : 0.15)) / lane.length) * span; });
+      });
+      place();
+    };
+    measure();
+    requestAnimationFrame(() => nodes.forEach((n) => n.el.classList.add("on")));
+    if (!reduceMotion) window.addEventListener("scroll", () => { if (!rafS) rafS = requestAnimationFrame(place); }, { passive: true });
+    window.addEventListener("resize", () => { clearTimeout(measure.t); measure.t = setTimeout(measure, 120); }, { passive: true });
   }
 
   // used by the preview script only: the scroll position where item k is in focus
@@ -393,9 +498,9 @@ const PHOTOS = [
   /* =====================================================================
      CONFETTI: slow, natural fall; fades out gently on early input
      ===================================================================== */
-  const COLORS = ["#e2b1ab", "#93a38a", "#dcc28a", "gold", "gold", "#c98f8a", "#efdfc4", "#e2b1ab", "gold", "#2b2622"];
-  const RIBBONS = ["#e2b1ab", "#93a38a", "gold", "gold", "#c98f8a", "#dcc28a"];
-  const GOLD = ["#b08d57", "#d9c08f", "#f1e2b8"];
+  const COLORS = ["#F5B800", "#E8891C", "#D9412B", "#5E8C31", "gold", "gold", "#8EC5E8", "#F6EFE3", "#D9412B", "#2B2D35"];
+  const RIBBONS = ["#D9412B", "#5E8C31", "gold", "gold", "#E8891C", "#8EC5E8"];
+  const GOLD = ["#E8891C", "#F5B800", "#FFD95A"];
   const canvas = $("#burst-canvas"), overlay = $("#burst"), ctx = canvas.getContext("2d");
   let CW = 0, CH = 0, parts = [], craf = 0, clast = 0, crunning = false, fadeStart = 0;
   const FADE_MS = 520;
@@ -671,6 +776,7 @@ const PHOTOS = [
   buildJourney();
   music = setupMusic();
   setupVideo();
+  setupStickers();
   if (reduceMotion || !("IntersectionObserver" in window)) stackedMode();
   else startJourney();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
@@ -680,5 +786,6 @@ const PHOTOS = [
   let nt = 0;
   window.addEventListener("resize", () => { clearTimeout(nt); nt = setTimeout(fitName, 150); }, { passive: true });
   window.addEventListener("resize", () => { if (crunning) csize(); }, { passive: true });
+  updateBg();
   intro();
 })();

@@ -4,39 +4,206 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f8f4ec">
+  <meta name="theme-color" content="#F6EFE3">
   <meta name="color-scheme" content="light">
   <title>Happy birthday!</title>
   <meta name="description" content="A little birthday surprise.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
+  <link rel="preload" as="image" href="bg-sharp.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&family=Pinyon+Script&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
+  <!-- Full-screen photo background: a sharp layer, plus a frosted-glass copy that script.js fades in
+       while she is in the photos. Both are fixed, so scrolling only changes opacity (smooth on phones). -->
+  <div class="bg" aria-hidden="true">
+    <img class="bg__sharp" src="bg-sharp.jpg" alt="" width="2000" height="2667" decoding="async" fetchpriority="high">
+    <div class="bg__soft" id="bg-soft">
+      <img src="bg-soft.jpg" alt="" width="750" height="1000" decoding="async">
+    </div>
+    <div class="bg__wash"></div>
+  </div>
+  <!-- floating stickers (drawn by script.js from the sprite below), decorative only -->
+  <div class="deco" id="deco" aria-hidden="true"></div>
+
   <!-- Party popper burst: drawn by script.js, decorative only -->
   <div class="burst" id="burst" aria-hidden="true">
     <canvas id="burst-canvas"></canvas>
   </div>
 
-  <!-- reusable ornament -->
+  <!-- Sticker sprite: original flat vectors, decorative only -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="bee-clip"><ellipse cx="46" cy="60" rx="30" ry="22"/></clipPath>
+    </defs>
+
     <symbol id="ornament" viewBox="0 0 240 24">
-      <path d="M0 12H96M144 12H240" fill="none" stroke="currentColor" stroke-width=".75"/>
-      <path d="M120 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/>
-      <circle cx="120" cy="12" r="1.8" fill="currentColor"/>
-      <path d="M100 12c4-5 8-5 10 0-2 5-6 5-10 0zM140 12c-4-5-8-5-10 0 2 5 6 5 10 0z" fill="currentColor" opacity=".7"/>
+      <path d="M4 12q7.5-8 15 0t15 0 15 0 15 0 15 0 15 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M146 12q7.5-8 15 0t15 0 15 0 15 0 15 0 15 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <g transform="translate(120 12)">
+        <ellipse class="o1 fs" cx="0" cy="-6" rx="3.4" ry="4.8"/>
+        <ellipse class="o1 fs" cx="0" cy="-6" rx="3.4" ry="4.8" transform="rotate(60)"/>
+        <ellipse class="o1 fs" cx="0" cy="-6" rx="3.4" ry="4.8" transform="rotate(120)"/>
+        <ellipse class="o1 fs" cx="0" cy="-6" rx="3.4" ry="4.8" transform="rotate(180)"/>
+        <ellipse class="o1 fs" cx="0" cy="-6" rx="3.4" ry="4.8" transform="rotate(240)"/>
+        <ellipse class="o1 fs" cx="0" cy="-6" rx="3.4" ry="4.8" transform="rotate(300)"/>
+        <circle class="o1 fb" r="3.6"/>
+      </g>
+    </symbol>
+
+    <!-- avocado toast -->
+    <symbol id="s-toast" viewBox="0 0 100 100">
+      <path class="o ft" d="M24 92Q16 92 16 84V54C2 50 2 24 26 21C34 11 66 11 74 21C98 24 98 50 84 54V84Q84 92 76 92Z"/>
+      <path class="o fg" d="M50 24C65 24 75 44 75 62C75 77 65 86 50 86C35 86 25 77 25 62C25 44 35 24 50 24Z"/>
+      <path class="fl" d="M50 31C60 31 68 47 68 62C68 73 60 79 50 79C40 79 32 73 32 62C32 47 40 31 50 31Z"/>
+      <circle class="o fb" cx="50" cy="65" r="9.5"/>
+      <path d="M44 61q2-4.5 6-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle class="fr" cx="31" cy="34" r="2.2"/><circle class="fr" cx="68" cy="30" r="2.2"/><circle class="fr" cx="22" cy="62" r="2"/><circle class="fr" cx="79" cy="68" r="2"/>
+    </symbol>
+
+    <!-- handbag -->
+    <symbol id="s-bag" viewBox="0 0 100 100">
+      <path class="o2 nf" d="M33 42C33 8 67 8 67 42"/>
+      <path class="o fs" d="M20 40H80L89 84Q90 92 82 92H18Q10 92 11 84Z"/>
+      <path class="o fr" d="M20 40H80L77 58Q50 71 23 58Z"/>
+      <circle class="o fw" cx="50" cy="62" r="5.5"/>
+      <path d="M26 74q0 8 4 12M74 74q0 8-4 12" fill="none" stroke="#B4600C" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- high heel -->
+    <symbol id="s-heel" viewBox="0 0 100 100">
+      <path class="o fd" d="M72 68L91 62L86 96H81Z"/>
+      <path class="o fr" d="M6 86C6 80 13 79 21 75L48 54C55 49 61 56 68 51L74 32Q76 28 81 29L88 30L91 58C91 65 85 70 79 72L50 84L12 92C8 92 6 90 6 86Z"/>
+      <path class="o fc" d="M52 56C58 60 66 58 71 52L72 60C66 66 58 66 50 62Z"/>
+      <path d="M12 86L44 80" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+
+    <!-- trendy jacket -->
+    <symbol id="s-jacket" viewBox="0 0 100 100">
+      <path class="o fg" d="M36 12L16 20L3 68L20 74L27 48V90Q27 93 30 93H70Q73 93 73 90V48L80 74L97 68L84 20L64 12L50 26Z"/>
+      <path class="o fl" d="M36 12L50 26L40 32L29 19Z"/>
+      <path class="o fl" d="M64 12L50 26L60 32L71 19Z"/>
+      <path class="o nf" d="M50 26V93"/>
+      <path class="o nf" d="M33 66H44M56 66H67"/>
+      <path class="o fs" d="M27 84H73V93H27Z"/>
+      <path class="o nf" d="M5 64L21 70" style="stroke:#B4600C;stroke-width:5"/><path class="o nf" d="M95 64L79 70" style="stroke:#B4600C;stroke-width:5"/>
+      <circle class="fs" cx="50" cy="48" r="2.4"/><circle class="fs" cx="50" cy="58" r="2.4"/>
+    </symbol>
+
+    <!-- sunglasses -->
+    <symbol id="s-shades" viewBox="0 0 100 100">
+      <path class="o nf" d="M42 46Q50 38 58 46" style="stroke-width:4"/>
+      <path class="o nf" d="M8 44L2 36M92 44L98 36"/>
+      <rect class="o fr" x="6" y="38" width="40" height="34" rx="13"/>
+      <rect class="o fr" x="54" y="38" width="40" height="34" rx="13"/>
+      <rect class="fd" x="11" y="43" width="30" height="24" rx="9"/>
+      <rect class="fd" x="59" y="43" width="30" height="24" rx="9"/>
+      <path d="M16 50l8-3M64 50l8-3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+    </symbol>
+
+    <!-- suitcase -->
+    <symbol id="s-case" viewBox="0 0 100 100">
+      <path class="o nf" d="M38 32V20Q38 14 44 14H56Q62 14 62 20V32" style="stroke-width:4.5"/>
+      <rect class="o fk" x="12" y="30" width="76" height="58" rx="9"/>
+      <path class="o nf" d="M32 30V88M68 30V88" style="stroke:#4C8DB5"/>
+      <circle class="o fs" cx="50" cy="60" r="12"/>
+      <path class="fr" d="M50 66.5C44 62 43.5 56 47 55c1.6-.5 2.6.5 3 1.5.4-1 1.4-2 3-1.5 3.5 1 3 7-3 11.5z"/>
+      <rect class="o fd" x="20" y="88" width="10" height="5" rx="2"/><rect class="o fd" x="70" y="88" width="10" height="5" rx="2"/>
+    </symbol>
+
+    <!-- plane -->
+    <symbol id="s-plane" viewBox="0 0 100 100">
+      <path class="o fw" d="M50 5C55 5 57 12 57 19V38L93 59V69L57 58V78L69 88V94L50 90L31 94V88L43 78V58L7 69V59L43 38V19C43 12 45 5 50 5Z"/>
+      <path class="o fr" d="M43 78L31 88V94L50 90L69 94V88L57 78Z"/>
+      <path class="fs" d="M50 8C54 8 55 13 55 19H45C45 13 46 8 50 8Z"/>
+      <circle class="fk" cx="50" cy="28" r="2.4"/><circle class="fk" cx="50" cy="36" r="2.4"/><circle class="fk" cx="50" cy="44" r="2.4"/>
+    </symbol>
+
+    <!-- passport -->
+    <symbol id="s-pass" viewBox="0 0 100 100">
+      <rect class="o" x="20" y="8" width="60" height="84" rx="8" style="fill:#3E5C8A"/>
+      <rect class="nf" x="26" y="14" width="48" height="72" rx="4" style="stroke:#F5B800;stroke-width:1.6;stroke-dasharray:3 3"/>
+      <circle class="o fs" cx="50" cy="42" r="15"/>
+      <path class="nf" d="M35 42H65M50 27C42 35 42 49 50 57M50 27C58 35 58 49 50 57" style="stroke:#B4600C;stroke-width:1.8"/>
+      <rect class="fs" x="34" y="68" width="32" height="4" rx="2"/><rect class="fs" x="40" y="76" width="20" height="3.4" rx="1.7"/>
+    </symbol>
+
+    <!-- camera -->
+    <symbol id="s-cam" viewBox="0 0 100 100">
+      <path class="o fd" d="M30 30L36 19H64L70 30Z"/>
+      <rect class="o fc" x="7" y="30" width="86" height="56" rx="11"/>
+      <path class="o fd" d="M7 58H93V75Q93 86 82 86H18Q7 86 7 75Z"/>
+      <circle class="o fd" cx="50" cy="56" r="21"/>
+      <circle class="o fk" cx="50" cy="56" r="14"/>
+      <circle class="fw" cx="45" cy="51" r="4"/>
+      <rect class="o1 fs" x="73" y="36" width="12" height="8" rx="2"/><rect class="o1 fr" x="14" y="36" width="12" height="8" rx="2"/>
+    </symbol>
+
+    <!-- Big Ben -->
+    <symbol id="s-ben" viewBox="0 0 100 100">
+      <path class="o fh" d="M50 2L60 24H40Z"/>
+      <path class="o ft" d="M36 24H64V30H36Z"/>
+      <rect class="o ft" x="31" y="30" width="38" height="30" rx="2"/>
+      <circle class="o fc" cx="50" cy="45" r="11"/>
+      <path class="nf" d="M50 45V37M50 45L56 48" style="stroke:#2B2D35;stroke-width:2.2;stroke-linecap:round"/>
+      <path class="o ft" d="M26 30L31 20L36 30Z"/><path class="o ft" d="M64 30L69 20L74 30Z"/>
+      <path class="o ft" d="M36 60H64V94H36Z"/>
+      <rect class="o fh" x="42" y="66" width="6" height="13" rx="3"/><rect class="o fh" x="52" y="66" width="6" height="13" rx="3"/>
+      <path class="o ft" d="M30 94H70V98H30Z"/>
+    </symbol>
+
+    <!-- red phone box -->
+    <symbol id="s-box" viewBox="0 0 100 100">
+      <path class="o fr" d="M22 96V26Q22 8 50 6Q78 8 78 26V96Z"/>
+      <rect class="o1 fc" x="33" y="14" width="34" height="7" rx="2"/>
+      <rect class="o1 fk" x="31" y="29" width="12" height="11"/><rect class="o1 fk" x="44" y="29" width="12" height="11"/><rect class="o1 fk" x="57" y="29" width="12" height="11"/>
+      <rect class="o1 fk" x="31" y="42" width="12" height="11"/><rect class="o1 fk" x="44" y="42" width="12" height="11"/><rect class="o1 fk" x="57" y="42" width="12" height="11"/>
+      <rect class="o1 fk" x="31" y="55" width="12" height="11"/><rect class="o1 fk" x="44" y="55" width="12" height="11"/><rect class="o1 fk" x="57" y="55" width="12" height="11"/>
+      <path class="o1 nf" d="M30 74H70M30 94H70" style="stroke:#8E2414"/>
+      <rect class="fs" x="64" y="80" width="4" height="9" rx="2"/>
+    </symbol>
+
+    <!-- double-decker bus -->
+    <symbol id="s-bus" viewBox="0 0 100 100">
+      <rect class="o fr" x="5" y="12" width="90" height="68" rx="9"/>
+      <path class="o1 nf" d="M5 46H95" style="stroke:#F6EFE3;stroke-width:4"/>
+      <rect class="o1 fk" x="11" y="20" width="14" height="18" rx="2"/><rect class="o1 fk" x="28" y="20" width="14" height="18" rx="2"/><rect class="o1 fk" x="45" y="20" width="14" height="18" rx="2"/><rect class="o1 fk" x="62" y="20" width="14" height="18" rx="2"/><rect class="o1 fk" x="79" y="20" width="12" height="18" rx="2"/>
+      <rect class="o1 fk" x="11" y="53" width="14" height="17" rx="2"/><rect class="o1 fk" x="28" y="53" width="14" height="17" rx="2"/><rect class="o1 fk" x="45" y="53" width="14" height="17" rx="2"/>
+      <rect class="o1 fc" x="63" y="52" width="13" height="28"/><rect class="o1 fk" x="80" y="53" width="11" height="17" rx="2"/>
+      <circle class="o fd" cx="27" cy="82" r="10"/><circle class="o fd" cx="74" cy="82" r="10"/>
+      <circle class="fc" cx="27" cy="82" r="4"/><circle class="fc" cx="74" cy="82" r="4"/>
+    </symbol>
+
+    <!-- Manchester worker bee -->
+    <symbol id="s-bee" viewBox="0 0 100 100">
+      <ellipse class="o fw" cx="40" cy="30" rx="11" ry="19" transform="rotate(-22 40 30)" style="fill-opacity:.9"/>
+      <ellipse class="o fw" cx="60" cy="28" rx="10" ry="17" transform="rotate(18 60 28)" style="fill-opacity:.9"/>
+      <path class="o fd" d="M17 60L5 56V64Z"/>
+      <ellipse class="fs" cx="46" cy="60" rx="30" ry="22"/>
+      <g clip-path="url(#bee-clip)"><rect x="33" y="30" width="9" height="60" fill="#2B2D35"/><rect x="51" y="30" width="9" height="60" fill="#2B2D35"/></g>
+      <ellipse class="o nf" cx="46" cy="60" rx="30" ry="22"/>
+      <path class="o nf" d="M80 44Q82 30 92 28M72 44Q70 31 62 31" style="stroke-width:2.4"/>
+      <circle class="fd" cx="92" cy="28" r="3"/><circle class="fd" cx="62" cy="31" r="3"/>
+      <circle class="o fs" cx="77" cy="58" r="14"/>
+      <circle class="fw" cx="81" cy="54" r="4.4" stroke="#2B2D35" stroke-width="1.6"/><circle class="fd" cx="82" cy="54" r="2"/>
+      <path d="M76 66q5 3 9-1" fill="none" stroke="#2B2D35" stroke-width="2.2" stroke-linecap="round"/>
+      <circle class="fr" cx="72" cy="63" r="3" style="fill-opacity:.55"/>
+    </symbol>
+
+    <symbol id="s-spark" viewBox="0 0 100 100">
+      <path class="o fs" d="M50 6C54 34 66 46 94 50C66 54 54 66 50 94C46 66 34 54 6 50C34 46 46 34 50 6Z"/>
     </symbol>
   </svg>
 
   <main id="main">
     <section class="invite" aria-labelledby="hero-h">
       <div class="invite__frame">
-        <div class="invite__inner">
+        <div class="invite__inner glass">
           <p class="label invite__date" data-config="BIRTHDAY_DATE"></p>
           <svg class="ornament" aria-hidden="true"><use href="#ornament"/></svg>
           <h1 id="hero-h" class="invite__title">
@@ -61,7 +228,7 @@
               <div class="vframe__media" id="vmedia">
                 <img class="vframe__poster" id="vposter" src="poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                 <button class="vplay" id="vplay" type="button" aria-label="Play the family video">
-                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M26 21l18 11-18 11z" fill="currentColor"/></svg>
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26 21l18 11-18 11z" fill="currentColor"/></svg>
                 </button>
                 <p class="vframe__empty" id="vempty" hidden>The family video will appear here.</p>
               </div>
@@ -74,7 +241,7 @@
 
     <section class="note" aria-labelledby="note-h">
       <div class="wrap">
-        <article class="letter">
+        <article class="letter glass">
           <p class="label">For <span data-config="HER_NAME">Her Name</span></p>
           <h2 id="note-h" class="title">A note for you</h2>
           <svg class="ornament ornament--sm" aria-hidden="true"><use href="#ornament"/></svg>
@@ -99,7 +266,7 @@
       <ellipse cx="6.6" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/>
       <ellipse cx="16.6" cy="15.1" rx="2.6" ry="2.1" fill="currentColor"/>
       <g class="mt-slash">
-        <path d="M3.5 3.5l17 17" stroke="#fffdf8" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M3.5 3.5l17 17" stroke="#fffbf3" stroke-width="4.2" stroke-linecap="round"/>
         <path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </g>
     </svg>
